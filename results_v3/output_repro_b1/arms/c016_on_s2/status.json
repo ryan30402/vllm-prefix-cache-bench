@@ -1,0 +1,24 @@
+{
+  "state": "VALIDATED",
+  "arm": "c016_on_s2",
+  "mode": "on",
+  "concurrency": 16,
+  "instance": 2,
+  "started_at": "2026-11-14T18:49:07+00:00",
+  "finished_at": "2026-11-14T18:50:26+00:00",
+  "passes": [
+    {
+      "pass": 1,
+      "requests": 36.0,
+      "prompt_tokens": 59215.0,
+      "cache_hit_tokens": 52800.0
+    },
+    {
+      "pass": 2,
+      "requests": 36.0,
+      "prompt_tokens": 59215.0,
+      "cache_hit_tokens": 58752.0
+    }
+  ],
+  "outputs_sha256": "aa3134e0a00fd49b9a39a6a2f33b10aad5c1c249f53c604865cc1f2840abd44b"
+}

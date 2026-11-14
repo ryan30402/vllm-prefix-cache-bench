@@ -1,0 +1,29 @@
+comparison,family,cases,identical,different,different_within_answer,median_first_divergence,median_gap_at_divergence,max_gap_at_divergence,runner_up_swaps,median_gap_all_positions
+"c1: cache off, two fresh servers",synthetic,24,24,0,0,,,,0,7.125
+"c1: cache off, two fresh servers",natural,12,12,0,0,,,,0,6.5
+"c1: cache on, two fresh servers",synthetic,24,24,0,0,,,,0,7.125
+"c1: cache on, two fresh servers",natural,12,12,0,0,,,,0,6.75
+"c1: cache off, same server asked twice",synthetic,24,24,0,0,,,,0,7.125
+"c1: cache off, same server asked twice",natural,12,12,0,0,,,,0,6.5
+"c1: cache on, same server asked twice (2nd time fully cached)",synthetic,24,22,2,2,48.0,0.0,0.0,2,7.125
+"c1: cache on, same server asked twice (2nd time fully cached)",natural,12,9,3,1,110,0.125,0.125,3,6.75
+c1: cache off vs on (prefix reused),synthetic,24,24,0,0,,,,0,7.125
+c1: cache off vs on (prefix reused),natural,12,4,8,2,80.5,0.125,0.25,6,6.5
+c1: cache off vs on (whole prompt reused),synthetic,24,22,2,2,48.0,0.0,0.0,2,7.125
+c1: cache off vs on (whole prompt reused),natural,12,4,8,2,80.5,0.0625,0.25,6,6.5
+"c16: cache off, two fresh servers",synthetic,24,23,1,1,47,0.0625,0.0625,1,7.125
+"c16: cache off, two fresh servers",natural,12,12,0,0,,,,0,6.125
+"c16: cache on, two fresh servers",synthetic,24,20,4,4,26.0,0.0625,0.25,4,7.125
+"c16: cache on, two fresh servers",natural,12,7,5,3,12,0.125,0.125,3,6.25
+"c16: cache off, same server asked twice",synthetic,24,24,0,0,,,,0,7.125
+"c16: cache off, same server asked twice",natural,12,12,0,0,,,,0,6.125
+"c16: cache on, same server asked twice (2nd time fully cached)",synthetic,24,20,4,4,25.5,0.0625,0.1875,4,7.125
+"c16: cache on, same server asked twice (2nd time fully cached)",natural,12,4,8,2,74.5,0.0625,0.125,8,6.25
+c16: cache off vs on (prefix reused),synthetic,24,23,1,1,5,0.125,0.125,1,7.125
+c16: cache off vs on (prefix reused),natural,12,3,9,4,68,0.125,0.25,9,6.125
+c16: cache off vs on (whole prompt reused),synthetic,24,20,4,4,46.5,0.0625,0.125,4,7.125
+c16: cache off vs on (whole prompt reused),natural,12,5,7,3,48,0.0,0.125,6,6.125
+cache off: concurrency 1 vs 16,synthetic,24,22,2,2,55.0,0.125,0.25,2,7.125
+cache off: concurrency 1 vs 16,natural,12,5,7,1,83,0.0,0.25,4,6.5
+cache on: concurrency 1 vs 16,synthetic,24,22,2,2,27.5,0.03125,0.0625,2,7.125
+cache on: concurrency 1 vs 16,natural,12,4,8,4,74.0,0.125,0.375,7,6.75

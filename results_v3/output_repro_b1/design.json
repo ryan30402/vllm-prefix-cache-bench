@@ -1,0 +1,53 @@
+{
+  "name": "output_repro",
+  "batch": 1,
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "model_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "server": {
+    "port": 8000,
+    "max_model_len": 8192,
+    "gpu_memory_utilization": 0.9,
+    "max_num_seqs": 256,
+    "max_num_batched_tokens": 2048,
+    "generation_config": "vllm",
+    "seed": 0
+  },
+  "decode": {
+    "max_tokens": 128,
+    "temperature": 0.0,
+    "ignore_eos": true,
+    "logprobs": 5,
+    "end_token_ids": [
+      151643,
+      151645
+    ]
+  },
+  "cases": {
+    "synthetic": 24,
+    "natural": 12,
+    "prefix_len": 2048,
+    "suffix_len": 256,
+    "block_size": 16,
+    "seed": 1
+  },
+  "concurrency": [
+    1,
+    16
+  ],
+  "instances": 2,
+  "passes": 2,
+  "request_timeout_s": 900,
+  "protocol_version": "3.0.0",
+  "env_identity": {
+    "gpu_models": [
+      "NVIDIA A40"
+    ],
+    "gpu_count": 1,
+    "vllm": "0.33.0",
+    "torch": "2.14.0",
+    "transformers": "5.20.2",
+    "python": "3.12.3"
+  },
+  "tool_code_sha256": "be42b047cbee2c5c0f8b906e52067efc2336f15726ac89d432a6e50ee5770796",
+  "git_commit": "a69af550d917c0d995d5637f96419920e3d9f960"
+}

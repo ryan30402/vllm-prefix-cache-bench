@@ -1,0 +1,643 @@
+{
+  "c1: cache off, two fresh servers | synthetic": [],
+  "c1: cache off, two fresh servers | natural": [],
+  "c1: cache on, two fresh servers | synthetic": [],
+  "c1: cache on, two fresh servers | natural": [],
+  "c1: cache off, same server asked twice | synthetic": [],
+  "c1: cache off, same server asked twice | natural": [],
+  "c1: cache on, same server asked twice (2nd time fully cached) | synthetic": [
+    {
+      "case": "syn04",
+      "first_divergence": 50,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn10",
+      "first_divergence": 46,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    }
+  ],
+  "c1: cache on, same server asked twice (2nd time fully cached) | natural": [
+    {
+      "case": "nat02",
+      "first_divergence": 50,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat07",
+      "first_divergence": 110,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat10",
+      "first_divergence": 112,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    }
+  ],
+  "c1: cache off vs on (prefix reused) | synthetic": [],
+  "c1: cache off vs on (prefix reused) | natural": [
+    {
+      "case": "nat02",
+      "first_divergence": 0,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat03",
+      "first_divergence": 12,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": false,
+      "within_answer": true
+    },
+    {
+      "case": "nat04",
+      "first_divergence": 122,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat07",
+      "first_divergence": 121,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat08",
+      "first_divergence": 83,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat09",
+      "first_divergence": 81,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": false,
+      "within_answer": false
+    },
+    {
+      "case": "nat10",
+      "first_divergence": 80,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat11",
+      "first_divergence": 48,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    }
+  ],
+  "c1: cache off vs on (whole prompt reused) | synthetic": [
+    {
+      "case": "syn04",
+      "first_divergence": 50,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn10",
+      "first_divergence": 46,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    }
+  ],
+  "c1: cache off vs on (whole prompt reused) | natural": [
+    {
+      "case": "nat02",
+      "first_divergence": 0,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat03",
+      "first_divergence": 12,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": false,
+      "within_answer": true
+    },
+    {
+      "case": "nat04",
+      "first_divergence": 122,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat07",
+      "first_divergence": 110,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat08",
+      "first_divergence": 83,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat09",
+      "first_divergence": 81,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": false,
+      "within_answer": false
+    },
+    {
+      "case": "nat10",
+      "first_divergence": 80,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat11",
+      "first_divergence": 48,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    }
+  ],
+  "c16: cache off, two fresh servers | synthetic": [
+    {
+      "case": "syn04",
+      "first_divergence": 47,
+      "gap_at_divergence": 0.0625,
+      "other_took_runner_up": true,
+      "within_answer": true
+    }
+  ],
+  "c16: cache off, two fresh servers | natural": [],
+  "c16: cache on, two fresh servers | synthetic": [
+    {
+      "case": "syn04",
+      "first_divergence": 47,
+      "gap_at_divergence": 0.0625,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn05",
+      "first_divergence": 2,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn10",
+      "first_divergence": 52,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn15",
+      "first_divergence": 5,
+      "gap_at_divergence": 0.0625,
+      "other_took_runner_up": true,
+      "within_answer": true
+    }
+  ],
+  "c16: cache on, two fresh servers | natural": [
+    {
+      "case": "nat00",
+      "first_divergence": 103,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat02",
+      "first_divergence": 9,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat03",
+      "first_divergence": 12,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": false,
+      "within_answer": true
+    },
+    {
+      "case": "nat07",
+      "first_divergence": 10,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat08",
+      "first_divergence": 83,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": false,
+      "within_answer": false
+    }
+  ],
+  "c16: cache off, same server asked twice | synthetic": [],
+  "c16: cache off, same server asked twice | natural": [],
+  "c16: cache on, same server asked twice (2nd time fully cached) | synthetic": [
+    {
+      "case": "syn04",
+      "first_divergence": 47,
+      "gap_at_divergence": 0.0625,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn10",
+      "first_divergence": 46,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn15",
+      "first_divergence": 5,
+      "gap_at_divergence": 0.0625,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn23",
+      "first_divergence": 0,
+      "gap_at_divergence": 0.1875,
+      "other_took_runner_up": true,
+      "within_answer": true
+    }
+  ],
+  "c16: cache on, same server asked twice (2nd time fully cached) | natural": [
+    {
+      "case": "nat00",
+      "first_divergence": 103,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat02",
+      "first_divergence": 35,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat03",
+      "first_divergence": 12,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat05",
+      "first_divergence": 102,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat06",
+      "first_divergence": 68,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat07",
+      "first_divergence": 63,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat09",
+      "first_divergence": 81,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat10",
+      "first_divergence": 83,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    }
+  ],
+  "c16: cache off vs on (prefix reused) | synthetic": [
+    {
+      "case": "syn15",
+      "first_divergence": 5,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    }
+  ],
+  "c16: cache off vs on (prefix reused) | natural": [
+    {
+      "case": "nat02",
+      "first_divergence": 0,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat03",
+      "first_divergence": 12,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat05",
+      "first_divergence": 102,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat06",
+      "first_divergence": 68,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat07",
+      "first_divergence": 10,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat08",
+      "first_divergence": 89,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat09",
+      "first_divergence": 81,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat10",
+      "first_divergence": 83,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat11",
+      "first_divergence": 48,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    }
+  ],
+  "c16: cache off vs on (whole prompt reused) | synthetic": [
+    {
+      "case": "syn04",
+      "first_divergence": 47,
+      "gap_at_divergence": 0.0625,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn10",
+      "first_divergence": 46,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn15",
+      "first_divergence": 115,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn23",
+      "first_divergence": 0,
+      "gap_at_divergence": 0.0625,
+      "other_took_runner_up": true,
+      "within_answer": true
+    }
+  ],
+  "c16: cache off vs on (whole prompt reused) | natural": [
+    {
+      "case": "nat00",
+      "first_divergence": 103,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat02",
+      "first_divergence": 0,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat03",
+      "first_divergence": 12,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": false,
+      "within_answer": true
+    },
+    {
+      "case": "nat07",
+      "first_divergence": 10,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat08",
+      "first_divergence": 89,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat09",
+      "first_divergence": 104,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat11",
+      "first_divergence": 48,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    }
+  ],
+  "cache off: concurrency 1 vs 16 | synthetic": [
+    {
+      "case": "syn04",
+      "first_divergence": 50,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn15",
+      "first_divergence": 60,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": true,
+      "within_answer": true
+    }
+  ],
+  "cache off: concurrency 1 vs 16 | natural": [
+    {
+      "case": "nat02",
+      "first_divergence": 110,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat03",
+      "first_divergence": 12,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": false,
+      "within_answer": true
+    },
+    {
+      "case": "nat04",
+      "first_divergence": 122,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat08",
+      "first_divergence": 83,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": false,
+      "within_answer": false
+    },
+    {
+      "case": "nat09",
+      "first_divergence": 81,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": false,
+      "within_answer": false
+    },
+    {
+      "case": "nat10",
+      "first_divergence": 83,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat11",
+      "first_divergence": 59,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": false
+    }
+  ],
+  "cache on: concurrency 1 vs 16 | synthetic": [
+    {
+      "case": "syn04",
+      "first_divergence": 50,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "syn15",
+      "first_divergence": 5,
+      "gap_at_divergence": 0.0625,
+      "other_took_runner_up": true,
+      "within_answer": true
+    }
+  ],
+  "cache on: concurrency 1 vs 16 | natural": [
+    {
+      "case": "nat02",
+      "first_divergence": 9,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat03",
+      "first_divergence": 12,
+      "gap_at_divergence": 0.0,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat05",
+      "first_divergence": 102,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat06",
+      "first_divergence": 68,
+      "gap_at_divergence": 0.25,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat07",
+      "first_divergence": 10,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": true
+    },
+    {
+      "case": "nat08",
+      "first_divergence": 83,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": false,
+      "within_answer": false
+    },
+    {
+      "case": "nat09",
+      "first_divergence": 81,
+      "gap_at_divergence": 0.375,
+      "other_took_runner_up": true,
+      "within_answer": false
+    },
+    {
+      "case": "nat10",
+      "first_divergence": 80,
+      "gap_at_divergence": 0.125,
+      "other_took_runner_up": true,
+      "within_answer": false
+    }
+  ]
+}

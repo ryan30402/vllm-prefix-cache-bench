@@ -239,3 +239,88 @@ Design decisions, written to PROTOCOL.md before the first run:
 - The tool is not part of the measurement-code hash and writes to its own
   folder. Tested against the fake server, including one that changes its
   answer on purpose. Not run on the GPU yet.
+
+## 2026-11-14 Diagnostics and output check: all valid
+
+Block boundary (frozen 11:53 UTC, 1.7 h) and memory pressure (frozen 13:39
+UTC, 2.0 h): 24 runs each, all valid on the first attempt. Output check: 8
+server starts, 18:22 to 18:52 UTC, all 8 valid. Same GPU, same environment
+identity and same measurement-code hash as the main matrix. Re-validated from
+the pushed files; the output comparison table rebuilds byte-identical.
+
+Block boundary (concurrency 32): ratio 2.7703 / 2.8038 / 2.7943 / 2.8135 at
+prefix 2047 / 2048 / 2049 / 2064. Reused tokens per request are exactly 2032 /
+2048 / 2048 / 2064. Only 2047 against 2048 differs by more than 1% (1.2%), so
+that is the only difference I read: one token short of the boundary loses the
+block.
+
+Memory pressure (concurrency 128). What I expected: with less KV memory the
+cache gets less useful. What happened: the cache-on server did not notice
+(KV usage at most 0.41, same throughput, no preemption), and the cache-off
+server got faster (252.9 -> 271.0 and 132.8 -> 148.7 tokens/s) while its
+median TTFT tripled at prefix 2048 (10.9 s -> 35.5 s) and it preempted 54
+times. So the ratio fell (5.58 -> 5.23, 8.65 -> 7.74) for a reason I had not
+thought of: the baseline moved.
+
+Why the cache-off server got faster: its KV cache was full, so fewer requests
+ran at once (109 -> 51 and 59 -> 28, from the raw samples). The main matrix
+already shows that this server is faster with fewer requests in flight at
+these prefix lengths (273.0 at concurrency 32 against 252.6 at 128). I have
+not profiled it, so this stays an explanation that fits, not a proven cause.
+
+What the run does not test: eviction of cached prefixes. One shared prefix is
+stored once. The name "memory pressure" fits the cache-off arm only. A real
+eviction test needs many prefixes (stage 6).
+
+Output check, read by the rule written before the run:
+
+- Concurrency 1: all three baseline rows identical for all 36 prompts; cache
+  off against cache on differs for 8 of 12 English prompts, 0 of 24
+  random-token prompts with the prefix reused and 2 of 24 with the whole
+  prompt reused. By rule 2 the cache is the cause here.
+- Concurrency 16: two fresh cache-on servers already differ (20 of 24 and 7 of
+  12 identical), so the cache cannot be separated from batching.
+- All 85 differing outputs first differ at a gap of 0.375 or less between the
+  two best tokens, 36 at an exact tie; 74 of 85 are a swap of the two best
+  tokens. The server log says `dtype=torch.bfloat16`; the reported gaps are
+  multiples of 1/32 in this range.
+- 44 of 85 first differ at or before the first end-of-text token. For
+  concurrency 1, cache off against on, English: 2 of 8.
+
+This corrects the pilot note: "outputs are identical at concurrency 1" was
+true for random-token prompts with a reused prefix only. I had generalised
+from the one prompt family I had measured.
+
+Open: why English prompts diverge with a reused prefix and random-token
+prompts do not. A guess I have not tested: a 2,304-token prompt is already
+computed in two steps that split at token 2,048 when the cache is off
+(`--max-num-batched-tokens 2048`), which is where the cached prefix ends, so
+both modes compute the suffix the same way; a 325-token prompt is computed in
+one step with the cache off.
+
+## 2026-11-14 Report
+
+`python v3/bench.py report` builds every table of REPORT.md from
+`results_v3/`, and `report --check` (run by the tests) fails if a table in the
+report differs from the data. Reason: in v1 and v2 I copied numbers into the
+README by hand, and a later re-run changed some of them without the text
+following.
+
+Decisions:
+
+- `analyze.py` is not changed, so the committed analysis tables still rebuild
+  byte-identical. Load while requests run is computed in `report.py` from the
+  raw samples and written to `report/tables/load_by_run.csv`.
+- The report says "prompt tokens computed per second" levels out near 4,500
+  to 5,000 with the cache off. That number is arithmetic on measured request
+  rates and the exact hit counters. That it is a limit of prompt computation
+  is my reading; the report says so.
+- GPU utilisation and power are 97 to 100% and 293 to 299 W in every cell,
+  also at concurrency 1. They do not separate the conditions, so the report
+  uses them only to say that the GPU was busy in both modes.
+- Figures are not compared byte for byte in the tests (PNG bytes depend on
+  the matplotlib build). Every number in a figure is in a table.
+
+Not done (stage 6, optional): many prefixes with eviction, an open-loop
+arrival rate with a latency target, other values of
+`--max-num-batched-tokens`, more natural prompts.

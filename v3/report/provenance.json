@@ -1,0 +1,77 @@
+{
+  "inputs": {
+    "main": {
+      "folder": "main_b1",
+      "protocol_version": "3.0.0",
+      "manifest_sha256": "39fab210bbba8680f6edd5201f88a28d0c016eba402801e33bbb9aac1eff1c1a",
+      "frozen_at": "2026-11-13T10:26:45+00:00",
+      "frozen_git_commit": "88bf99e8cb7d020d7acafac68432ca152df7f216",
+      "measurement_code_sha256": "06913c7631fec535905de70c7ec693ed8496f32184124f2fbb5acdaf45b3c1f7",
+      "analysis_code_sha256": "b94655a0fa9873ce4f050f93506bdce60059534f2c3a00992577f94ffc94c1a7",
+      "runs": 120,
+      "tables_sha256": {
+        "runs.csv": "0fb437ec000a449821ac1d0f6d4d6610da608c28f98ca182e4f778800c87a06f",
+        "pairs.csv": "e166be7ea3f17ffd59b55a94d9528990d2cd7fc6f9693bbf1958d1127d66b9aa",
+        "summary.csv": "26d064dc9ea2c392d3e128a365010c90f5f79219d64b52f1ab7a4d70a9276848"
+      }
+    },
+    "block_boundary": {
+      "folder": "block_boundary_b1",
+      "protocol_version": "3.0.0",
+      "manifest_sha256": "250c402296fabd0d1611fc0e1c8a12fd278e72c937bdb1e26d8e68035cc9fb67",
+      "frozen_at": "2026-11-14T11:53:07+00:00",
+      "frozen_git_commit": "961fb1f6da9087a33b3568e74047a95d2975077a",
+      "measurement_code_sha256": "06913c7631fec535905de70c7ec693ed8496f32184124f2fbb5acdaf45b3c1f7",
+      "analysis_code_sha256": "b94655a0fa9873ce4f050f93506bdce60059534f2c3a00992577f94ffc94c1a7",
+      "runs": 24,
+      "tables_sha256": {
+        "runs.csv": "43da89720c89512d3a0d1573c3689bedbb18e3977e5c3697f861bb11b54bdff7",
+        "pairs.csv": "e9cea4159e77d1db68dad282afb632901cbc7d06c109e63e73ee4acf294a9e73",
+        "summary.csv": "5d2154b06d6cc396397bec1125c1979f5857146a5be79d0de39547e7d5d347d8"
+      }
+    },
+    "memory_pressure": {
+      "folder": "memory_pressure_b1",
+      "protocol_version": "3.0.0",
+      "manifest_sha256": "ecdab610b6812666b5b831a37f4c82badf3790de14c882e8b6b6f03678e9f3fc",
+      "frozen_at": "2026-11-14T13:39:22+00:00",
+      "frozen_git_commit": "ff0055e10e6353c98d058ceb61706cee96b9606a",
+      "measurement_code_sha256": "06913c7631fec535905de70c7ec693ed8496f32184124f2fbb5acdaf45b3c1f7",
+      "analysis_code_sha256": "b94655a0fa9873ce4f050f93506bdce60059534f2c3a00992577f94ffc94c1a7",
+      "runs": 24,
+      "tables_sha256": {
+        "runs.csv": "a9e6f0431a9203c4bae2fcb6050ead89b2691cd2aa494080dd406f1ff4fd4a97",
+        "pairs.csv": "991b2263bd1679e2a7bb59377249f51146732311e45bb85fe7db77996077e26d",
+        "summary.csv": "432a0a1ac15319bba789a9187528b13eec7e54858fe528c351194736a1570e32"
+      }
+    },
+    "output_repro": {
+      "folder": "output_repro_b1",
+      "protocol_version": "3.0.0",
+      "git_commit": "a69af550d917c0d995d5637f96419920e3d9f960",
+      "tool_code_sha256": "be42b047cbee2c5c0f8b906e52067efc2336f15726ac89d432a6e50ee5770796",
+      "arms": 8,
+      "tables_sha256": {
+        "comparison.csv": "7cc15b14f56d1fcc5fb3f9fd690a6433b186f32f8b5fe53bdced2d1b8022fcad"
+      }
+    }
+  },
+  "report_code_sha256": "a1d6e796c14ccfdfb58a10917fd800760d018e2b7a3754e123a13af3605c0d6b",
+  "tables_sha256": {
+    "block_boundary": "5253dc939b115c833ec732ae7d055b0bc1c0894143c3729fe3a24b754be81111",
+    "block_boundary_reliability": "de56f5ec9e19037198e618f8ef13986b84fbfeaf1136cf8aeca2b3aa57252d72",
+    "main_latency": "1ba3455e777e06c23c2c756cefd8d61194d91a0a366c08e120b80ae97913207a",
+    "main_latency_selected": "24a9af9e2b03bee7bf20552f486e94208cc3823b7eb1a1e8a8c1d8e52498e9f3",
+    "main_load": "1eab0d655e0c76838d59725a6e800cc22f823a103a1cfb97f9c3b2fbbcbfb9cf",
+    "main_load_selected": "9b4f2e57c4babfddfe6e83ffbdc7c745983fe148905b1c7ce2ef01e6d7cad886",
+    "main_reliability": "570db476272eb9acdd0650359f241ff7f7db74a8a4d552464f950b9fabedda76",
+    "main_speedup": "bf1a8d8d74748776a5d1779f526f65b5b1edf2dfeefff77db2900b523e1a40c5",
+    "main_throughput": "b50565d73559749b3956df1ee444e91ee71872042a3e7d2fcea2cf60128d8231",
+    "memory_pressure": "fc95bc9c45ea35c6ae0d792e4d466efab0ca23ae04312265233f7967c434c937",
+    "memory_pressure_reliability": "35ae7e55cb2a51153e74e020fa676ed4c1a6295fe0dafe357da681f36a363667",
+    "output_divergence": "4b165abccd92a782c16403af2491233f478506e9aeb11196c175e744e199bcae",
+    "output_repro": "f76a23cda1f8a9df2274dcafed47068f86fdc980d94af9c5652b1593102872a9",
+    "output_within_answer": "df045ca26172860c60ec54438ab39a8d63c1293fdf2e86950ba1d6805e322ef2",
+    "provenance": "1858e6cb1a8f55ba73122c23a2e33867748819dd2e94517bf88ce84198966f74"
+  }
+}

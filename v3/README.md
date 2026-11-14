@@ -5,10 +5,10 @@ v1 (`results/`) explored 20 conditions and had a warm-up flaw. v2
 side by side mixes two measurement methods. v3 measures everything again under
 one written protocol, with new data only.
 
-**Status: the main matrix is measured: 120 runs, all valid on the first attempt
-(`results_v3/main_b1`, tables in its `analysis/` folder). The diagnostics, the
-figures and the report are not finished; see the stage table. Until the report
-exists, the tables and [NOTES.md](NOTES.md) are the only v3 results.**
+**Status: measured and reported. The results are in [REPORT.md](REPORT.md):
+the main matrix (120 runs), two performance diagnostics (24 runs each) and an
+output-reproducibility check, 168 runs in all, every one valid on the first
+attempt. The optional extensions (stage 6) are not started.**
 
 Rules that hold from the start:
 
@@ -25,11 +25,11 @@ The measurement contract is in [PROTOCOL.md](PROTOCOL.md).
 | Stage | What | State |
 |---|---|---|
 | 0 | Audit of the v2 code against the v3 plan | done, see "What changed" below |
-| 1 | Harness hardening, CPU tests, failure injection | done: 143 tests |
+| 1 | Harness hardening, CPU tests, failure injection | done: 162 tests with the diagnostics and the report tool |
 | 2 | Protocol and experiment specs | written; rule for more rounds fixed after the pilot |
 | 3 | GPU smoke test and pilot | done: 4 + 20 runs, all valid on the first attempt (`results_v3/smoke_b1`, `results_v3/pilot_b1`) |
 | 4 | Main matrix, 120 runs | done: 120 of 120 valid on the first attempt, 25.4 h (`results_v3/main_b1`) |
-| 5 | Block-boundary and memory-pressure diagnostics, output-reproducibility check, figures, report | diagnostics started 2026-11-14; output check written and tested on CPU, not run; figures and report not started |
+| 5 | Block-boundary and memory-pressure diagnostics, output-reproducibility check, figures, report | done: 24 + 24 runs valid on the first attempt, 8 server starts for the output check, [REPORT.md](REPORT.md) with 11 figures |
 | 6 | Optional: several prefixes, arrival rate, goodput under an SLO | not started |
 
 ## Commands
@@ -41,6 +41,8 @@ The measurement contract is in [PROTOCOL.md](PROTOCOL.md).
     python v3/bench.py verify  results_v3/main_b1         # re-validate every attempt
     python v3/bench.py analyze results_v3/main_b1         # tables + audit
     python v3/bench.py outputs v3/protocol/output_repro.yaml   # output diagnostic
+    python v3/bench.py report --check                     # report tables match the data, no GPU
+    python v3/bench.py report                             # rewrite tables and figures, no GPU
 
 `run` can be stopped (Ctrl+C, closed terminal, `kill`) and started again. It
 stops its server before it exits, skips pairs that are complete and valid, and
@@ -50,6 +52,9 @@ runs everything else in new attempt folders.
 
     v3/
       PROTOCOL.md              the measurement contract
+      REPORT.md                the results; its tables are generated
+      report/                  generated tables, figures and provenance
+      NOTES.md                 lab notes, in order of time
       protocol/*.yaml          experiment specs (smoke, pilot, main, 3 diagnostics)
       bench.py                 command line entry
       pcbench/                 the harness
@@ -65,6 +70,8 @@ runs everything else in new attempt folders.
         runner.py              freeze, sessions, pair attempts, resume
         analyze.py             runs.csv, pairs.csv, summary.csv, audit.json
         outputs.py             output-reproducibility diagnostic (not a measurement)
+        report.py              report tables from results_v3, kept in sync with REPORT.md
+        figures.py             report figures (needs matplotlib)
       tests/                   CPU tests, fake `vllm` and fake `nvidia-smi`
     results_v3/<experiment>_b<batch>/
       manifest.json  environment.json  sessions.json
@@ -105,7 +112,7 @@ that group is stopped; a port in use is refused; retries get new folders.
 ## Tests
 
     pip install -r requirements-dev.txt
-    pytest -q v3/tests          # 125 tests, about 70 s, no GPU
+    pytest -q v3/tests          # 162 tests, about 3 minutes, no GPU
 
 They exercise the real code path (start, warm-up, measure, save, resume,
 analyze) against `tests/fake_vllm3.py`, a small HTTP server with a 16-token

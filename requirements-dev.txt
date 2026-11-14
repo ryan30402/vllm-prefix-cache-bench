@@ -7,3 +7,4 @@ requests==2.34.2
 tokenizers
 pytest
 ruff==0.16.9
+matplotlib==3.11.2  # one test draws the figures of the v3 report

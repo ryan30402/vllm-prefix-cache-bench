@@ -7,12 +7,13 @@ python v3/bench.py status  results_v3/main_b1
 python v3/bench.py verify  results_v3/main_b1
 python v3/bench.py analyze results_v3/main_b1
 python v3/bench.py outputs v3/protocol/output_repro.yaml
+python v3/bench.py report
 """
 
 import argparse
 from pathlib import Path
 
-from . import analyze as analyze_mod, outputs, runner, schema, spec as specmod
+from . import analyze as analyze_mod, outputs, report, runner, schema, spec as specmod
 from .store import RunError, attempt_dirs, read_state
 
 
@@ -92,6 +93,29 @@ def cmd_outputs(args) -> int:
     return outputs.run(Path(args.spec), Path(args.results_root))
 
 
+DOCS = ["v3/REPORT.md", "README.md"]
+
+
+def cmd_report(args) -> int:
+    root, out = Path(args.results_root), Path(args.out)
+    docs = [Path(p) for p in args.doc or DOCS]
+    if args.check:
+        problems = report.check(root, out, docs)
+        for problem in problems:
+            print(problem)
+        if not problems:
+            print("the tables of the report match the data")
+        return 1 if problems else 0
+    data = report.write(root, out, docs)
+    print(f"tables written to {out / 'tables'}")
+    if not args.no_figures:
+        from . import figures  # needs matplotlib
+
+        paths = figures.write(data, out / "figures")
+        print(f"{len(paths)} figures written to {out / 'figures'}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="v3 prefix-caching benchmark harness")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -115,6 +139,21 @@ def main(argv: list[str] | None = None) -> int:
         help="rebuild the comparison table from the saved outputs (no GPU needed)",
     )
     p.set_defaults(func=cmd_outputs)
+    p = sub.add_parser("report", help="tables and figures of the v3 report (no GPU)")
+    p.add_argument("--results-root", default="results_v3")
+    p.add_argument("--out", default="v3/report")
+    p.add_argument(
+        "--doc",
+        action="append",
+        help=f"document with generated tables; repeatable (default: {' '.join(DOCS)})",
+    )
+    p.add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing; fail if a committed table differs from the data",
+    )
+    p.add_argument("--no-figures", action="store_true", help="tables only")
+    p.set_defaults(func=cmd_report)
     p = sub.add_parser("run", help="run or resume a frozen experiment")
     p.add_argument("experiment")
     p.add_argument("--accept-new-host", action="store_true")

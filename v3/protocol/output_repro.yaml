@@ -1,0 +1,47 @@
+# v3 output-reproducibility diagnostic. Not a performance measurement.
+#
+# Question: when the text generated with the cache on differs from the text
+# generated with the cache off, is the cache the cause? Greedy decoding of the
+# same prompts is compared between
+#   - two fresh servers in the same cache mode,
+#   - the same server asked twice (with the cache on, the second time the whole
+#     prompt is already cached),
+#   - cache off and cache on,
+#   - one request at a time and 16 at a time.
+# Token ids and log-probabilities are saved, so the first diverging position
+# and the gap between the two most likely tokens at that position are known.
+# Before the first pass, one extra prompt per family is sent (a primer), so
+# with the cache on every compared prompt finds its prefix already cached.
+name: output_repro
+batch: 1
+model: Qwen/Qwen2.5-7B-Instruct
+model_revision: a09a35458c702b33eeacc393d103063234e8bc28
+
+server:                          # the same server settings as the main matrix
+  port: 8000
+  max_model_len: 8192
+  gpu_memory_utilization: 0.90
+  max_num_seqs: 256
+  max_num_batched_tokens: 2048
+  generation_config: vllm
+  seed: 0
+
+decode:
+  max_tokens: 128
+  temperature: 0.0
+  ignore_eos: true               # every output has max_tokens tokens
+  logprobs: 5
+  end_token_ids: [151643, 151645]  # <|endoftext|>, <|im_end|>: where a normal request stops
+
+cases:
+  synthetic: 24                  # random-token prompts, as in the main matrix
+  natural: 12                    # English prompts with a shared preamble
+  prefix_len: 2048
+  suffix_len: 256
+  block_size: 16
+  seed: 1
+
+concurrency: [1, 16]
+instances: 2                     # fresh servers per cache mode and concurrency
+passes: 2                        # the same prompts are sent twice to each server
+request_timeout_s: 900

@@ -5,9 +5,10 @@ v1 (`results/`) explored 20 conditions and had a warm-up flaw. v2
 side by side mixes two measurement methods. v3 measures everything again under
 one written protocol, with new data only.
 
-**Status: harness and protocol are tested on CPU and checked on real vLLM by a
-smoke test and a 20-run pilot. The main matrix has not been run; there are no
-v3 results to report yet.**
+**Status: the main matrix is measured: 120 runs, all valid on the first attempt
+(`results_v3/main_b1`, tables in its `analysis/` folder). The diagnostics, the
+figures and the report are not finished; see the stage table. Until the report
+exists, the tables and [NOTES.md](NOTES.md) are the only v3 results.**
 
 Rules that hold from the start:
 
@@ -24,11 +25,11 @@ The measurement contract is in [PROTOCOL.md](PROTOCOL.md).
 | Stage | What | State |
 |---|---|---|
 | 0 | Audit of the v2 code against the v3 plan | done, see "What changed" below |
-| 1 | Harness hardening, CPU tests, failure injection | done: 125 tests |
+| 1 | Harness hardening, CPU tests, failure injection | done: 143 tests |
 | 2 | Protocol and experiment specs | written; rule for more rounds fixed after the pilot |
 | 3 | GPU smoke test and pilot | done: 4 + 20 runs, all valid on the first attempt (`results_v3/smoke_b1`, `results_v3/pilot_b1`) |
-| 4 | Main matrix, 120 runs | not run |
-| 5 | Block-boundary and memory-pressure diagnostics, output-reproducibility check, figures, report | not run |
+| 4 | Main matrix, 120 runs | done: 120 of 120 valid on the first attempt, 25.4 h (`results_v3/main_b1`) |
+| 5 | Block-boundary and memory-pressure diagnostics, output-reproducibility check, figures, report | diagnostics started 2026-11-14; output check written and tested on CPU, not run; figures and report not started |
 | 6 | Optional: several prefixes, arrival rate, goodput under an SLO | not started |
 
 ## Commands
@@ -39,6 +40,7 @@ The measurement contract is in [PROTOCOL.md](PROTOCOL.md).
     python v3/bench.py status  results_v3/main_b1
     python v3/bench.py verify  results_v3/main_b1         # re-validate every attempt
     python v3/bench.py analyze results_v3/main_b1         # tables + audit
+    python v3/bench.py outputs v3/protocol/output_repro.yaml   # output diagnostic
 
 `run` can be stopped (Ctrl+C, closed terminal, `kill`) and started again. It
 stops its server before it exits, skips pairs that are complete and valid, and
@@ -48,7 +50,7 @@ runs everything else in new attempt folders.
 
     v3/
       PROTOCOL.md              the measurement contract
-      protocol/*.yaml          experiment specs (smoke, pilot, main, 2 diagnostics)
+      protocol/*.yaml          experiment specs (smoke, pilot, main, 3 diagnostics)
       bench.py                 command line entry
       pcbench/                 the harness
         spec.py                spec -> ordered, randomized, paired plan
@@ -62,12 +64,17 @@ runs everything else in new attempt folders.
         envinfo.py             environment capture
         runner.py              freeze, sessions, pair attempts, resume
         analyze.py             runs.csv, pairs.csv, summary.csv, audit.json
+        outputs.py             output-reproducibility diagnostic (not a measurement)
       tests/                   CPU tests, fake `vllm` and fake `nvidia-smi`
     results_v3/<experiment>_b<batch>/
       manifest.json  environment.json  sessions.json
       workloads/<key>/workload.json          (prompt files are regenerated, not committed)
       runs/<run_id>/attempt_<n>/             one folder per attempt, never overwritten
       analysis/
+    results_v3/output_repro_b1/
+      design.json  environment.json  cases.jsonl
+      arms/<arm>/outputs.jsonl               token ids and top-2 gaps of every output
+      comparison.csv  comparison_details.json
 
 ## What changed from v2, and what stayed
 

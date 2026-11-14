@@ -6,12 +6,13 @@ python v3/bench.py run     results_v3/main_b1
 python v3/bench.py status  results_v3/main_b1
 python v3/bench.py verify  results_v3/main_b1
 python v3/bench.py analyze results_v3/main_b1
+python v3/bench.py outputs v3/protocol/output_repro.yaml
 """
 
 import argparse
 from pathlib import Path
 
-from . import analyze as analyze_mod, runner, schema, spec as specmod
+from . import analyze as analyze_mod, outputs, runner, schema, spec as specmod
 from .store import RunError, attempt_dirs, read_state
 
 
@@ -84,6 +85,13 @@ def cmd_analyze(args) -> int:
     return 0 if audit["complete"] else 1
 
 
+def cmd_outputs(args) -> int:
+    if args.analyze_only:
+        design = outputs.load_design(Path(args.spec))
+        return outputs.report(outputs.experiment_dir(design, Path(args.results_root)))
+    return outputs.run(Path(args.spec), Path(args.results_root))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="v3 prefix-caching benchmark harness")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -96,6 +104,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--results-root", default="results_v3")
     p.add_argument("--allow-dirty", action="store_true", help="for tests only")
     p.set_defaults(func=cmd_freeze)
+    p = sub.add_parser(
+        "outputs", help="run or resume the output-reproducibility diagnostic"
+    )
+    p.add_argument("spec")
+    p.add_argument("--results-root", default="results_v3")
+    p.add_argument(
+        "--analyze-only",
+        action="store_true",
+        help="rebuild the comparison table from the saved outputs (no GPU needed)",
+    )
+    p.set_defaults(func=cmd_outputs)
     p = sub.add_parser("run", help="run or resume a frozen experiment")
     p.add_argument("experiment")
     p.add_argument("--accept-new-host", action="store_true")

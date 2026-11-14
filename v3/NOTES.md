@@ -128,3 +128,114 @@ Three things the pilot showed that I did not expect:
 
 Estimate for the rest, with the method that reproduces the pilot (5.25 h
 predicted, 5.28 h actual): main 35 h at 385 s overhead per run, 26 h at 110 s.
+
+## 2026-11-14 Main matrix: 120 of 120 runs valid
+
+Frozen 2026-11-13 at commit `88bf99e`, after the rule for more rounds was
+committed. One session, one GPU (same UUID, driver and package-list hash as the
+pilot). First run started 2026-11-13 10:27 UTC, last finished 2026-11-14 11:49
+UTC: 25.4 h, against 26 h predicted. All 120 runs valid on the first attempt.
+Re-validated from the pushed files; the re-run analysis gives byte-identical
+`runs.csv`, `pairs.csv` and `summary.csv`.
+
+Contract: 60,000 measured requests, 0 failed; 0 preemptions; hit tokens exact
+in 120 of 120 runs (hit rate 0.5 / 0.8 / 0.8889 / 0.9412 at prefix 256 / 1024 /
+2048 / 4096, 0 at prefix 0 and with the cache off); peak in-flight equals the
+concurrency in every run; 30 of 60 pairs started with the cache on, 10 per
+round.
+
+Throughput ratio cache on / off, geometric mean of the three pairs:
+
+| Prefix | c=1 | c=8 | c=32 | c=128 |
+|---|---|---|---|---|
+| 0 | 1.0002 | 1.0000 | 1.0008 | 0.9994 |
+| 256 | 1.0097 | 1.0696 | 1.2237 | 1.5393 |
+| 1024 | 1.0365 | 1.2678 | 1.9132 | 3.2780 |
+| 2048 | 1.0751 | 1.5368 | 2.7999 | 5.6182 |
+| 4096 | 1.1530 | 2.0826 | 4.7063 | 8.6699 |
+
+Reading by the rules fixed before the run:
+
+- Rule 4 (within 1% of 1.0 is "no measurable effect"): all four prefix-0 cells,
+  and prefix 256 at concurrency 1 (1.0097). The last one is 0.03% below the
+  line, and its three pairs agree to 0.03%, so the effect is probably real and
+  just under the threshold I set. The rule stands; it is reported as "no
+  measurable effect" with the number shown.
+- Rule 3 (pairs spanning more than 2% is "unstable"): no cell. Largest span
+  1.54% (prefix 4096, concurrency 128), all others at most 0.60%.
+- Rule 1: no round added.
+
+Variation over the three rounds (max - min, relative to the median, per
+condition and mode): throughput median 0.12%, at most 1.51% (prefix 4096,
+concurrency 128, cache on); TPOT p50 median 0.6%, at most 7.2%; TTFT p50 median
+4.0%, at most 44% (prefix 0, concurrency 128, cache off); TTFT p99 at most 38%.
+So rule 5 matters: a TTFT difference is only read against its range.
+
+Order: pairs that started with the cache off and pairs that started with it on
+give the same ratio (1.0003 vs 0.9997 relative to their condition's mean).
+Mean ratio per round relative to the condition: 1.0006, 0.9997, 0.9997. No
+drift that the design would need to correct.
+
+Pilot vs main on the 8 numbers both measured (4 conditions x 2 modes): within
+0.43%. They are not pooled; this only shows that moving the virtual environment
+did not move the measurement.
+
+Virtual environment: confirmed. Importing vllm took 35.2 s from the copy on
+/workspace and 4.7 s from the copy on the local disk (`~/venv-lab`, built from
+the `pip freeze` of the first one; the package-list hash is the same). The
+main matrix spent 152 s per run on average outside the measured window (median
+116 s, warm-up included), the pilot 385 s.
+
+## 2026-11-14 Correction: the GPU utilisation numbers in the pilot note
+
+The pilot note above says GPU utilisation was 76 to 86% with the cache off and
+35 to 42% with the cache on at concurrency 128, and that the cache-on runs
+"are not limited by the GPU there". That reading was wrong.
+
+`gpu_utilization_pct_mean` averages the samples between the start and the exit
+of the load generator process. In the pilot that process needed about 75 s to
+start before it sent its first request, and the GPU was idle for that time. At
+prefix 2048 and concurrency 128 a cache-on run lasts 45 s and a cache-off run
+253 s, so the same idle time pulled the cache-on average down much further.
+
+Check on the main matrix: in the raw samples, restricted to those at which the
+server reported at least one running request, utilisation is 98 to 100% and
+power 294 to 299 W in all 20 conditions and both modes (means over the three
+rounds). The window average of the same runs is 73 to 99%, lowest for the
+shortest runs.
+
+So: while requests are running the GPU is busy in both modes, and the column
+in `runs.csv` does not show it. Nothing was measured wrongly and no code is
+changed (the frozen experiments still running use this code); the definition
+is now written in PROTOCOL.md, and the report will compute load from the raw
+samples. Lesson for me: I explained a number before checking what its window
+was.
+
+## 2026-11-14 Output diagnostic: design
+
+Reason: the pilot showed different greedy outputs between two runs of the same
+mode at concurrency 32. Comparing only cache off with cache on cannot say what
+the cache does to outputs.
+
+Design decisions, written to PROTOCOL.md before the first run:
+
+- Same-mode comparisons (two fresh servers; same server asked twice) are the
+  baseline. The cache is only named as a cause where the baseline is fully
+  identical and off-vs-on is not.
+- Token ids and the top-5 log-probabilities are requested from the server
+  (`logprobs`, `return_tokens_as_token_ids`), so the first diverging position
+  and the gap between the two best tokens there are data, not guesses.
+- One primer prompt per prompt family is sent before the first pass. Without
+  it the first prompt of a cache-on pass would find nothing to reuse and the
+  label "prefix reused" would be false for it.
+- Each pass checks the server counters: request count and prompt tokens exact,
+  0 reused tokens with the cache off, at least the shared prefix of every
+  random-token prompt with it on, and more in the second pass than the first.
+- Random-token prompts are what the main matrix measured; 12 English prompts
+  with a shared preamble are added because random tokens may give unusually
+  flat or unusually peaked next-token distributions. I do not know which.
+- `ignore_eos` keeps all outputs at 128 tokens. Divergences after the first
+  end-of-text token are counted separately.
+- The tool is not part of the measurement-code hash and writes to its own
+  folder. Tested against the fake server, including one that changes its
+  answer on purpose. Not run on the GPU yet.

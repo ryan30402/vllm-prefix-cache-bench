@@ -98,6 +98,17 @@ service p99. Steady-state TTFT is reported separately.
 The 500 requests of a run are not 500 independent experiments. Variation
 between runs is shown by the pairs, not by the request count.
 
+Telemetry (clarified 2026-11-14, after the main matrix; no code changed): the
+`*_mean` telemetry columns of `runs.csv` (GPU utilisation, power, temperature,
+running and waiting requests, KV-cache usage) average the samples between the
+start and the exit of the load generator process. That window includes the
+load generator's own start-up before the first request: 11 to 18 s in the main
+matrix, about 75 s in the pilot. These averages are diluted by idle time, more
+so for short runs, and are not a load measure and not comparable between cache
+modes. Statements about load use the raw samples (`gpu_telemetry.csv`,
+`server_timeseries.csv`) restricted to samples at which the server reported at
+least one running request. The `*_max` columns are not affected.
+
 ## When an attempt is invalid
 
 An attempt is `VALIDATED` only if all of these hold. Otherwise it is `FAILED`,
@@ -179,12 +190,67 @@ TTFT p50 differed by up to 19% in one cell whose throughput differed by 0.25%.
 | `main.yaml` | 120 | prefix 0/256/1024/2048/4096 x concurrency 1/8/32/128 x off/on x 3 rounds |
 | `block_boundary.yaml` | 24 | prefix 2047/2048/2049/2064 at concurrency 32 |
 | `memory_pressure.yaml` | 24 | prefix 2048/4096 at concurrency 128, gpu_memory_utilization 0.9 and 0.5 |
+| `output_repro.yaml` | 8 server starts | are greedy outputs the same across fresh servers, repeats, cache modes and concurrency? Not a performance measurement |
 
 Each experiment has its own folder and manifest. They are never merged.
 Deviation from the written plan: the plan had 12 memory-pressure runs at 0.5
 and took the 0.9 arm from the main matrix. Here the 0.9 arm is repeated inside
 the same randomized rounds (24 runs), so the comparison never crosses
 experiments.
+
+## Output-reproducibility diagnostic (fixed 2026-11-14, before it was run)
+
+Why: in the pilot, greedy outputs at concurrency 32 differed between two runs
+of the same cache mode (349 of 500 identical) about as often as between cache
+off and cache on. A difference between the modes alone says nothing about the
+cache.
+
+`output_repro.yaml`, run with `bench.py outputs`, is not a performance
+measurement. It has its own folder (`results_v3/output_repro_b1`) and none of
+its numbers enter the performance tables.
+
+- Same model revision and server settings as the main matrix. Greedy decoding,
+  128 output tokens with `ignore_eos`.
+- 24 random-token prompts (2048-token shared prefix, 256-token suffix, as in
+  the main matrix) and 12 English prompts that share a preamble.
+- 8 server starts: concurrency 1 and 16 x cache off and on x 2 fresh servers.
+  Each server first gets one extra prompt per prompt family (a primer), then
+  the 36 prompts twice. With the cache on, the first pass therefore reuses the
+  shared prefix and the second pass reuses the whole prompt. The cache-hit
+  counter of every pass is checked and saved.
+- Saved per output: token ids, text, and at every position the log-probability
+  gap between the two most likely tokens and the id of the second one.
+
+Comparisons, each per concurrency and per prompt family:
+
+| Comparison | What differs between the two sides |
+|---|---|
+| cache off, two fresh servers | nothing that we control |
+| cache on, two fresh servers | nothing that we control |
+| cache off, same server asked twice | nothing that we control |
+| cache on, same server asked twice | prefix reused vs whole prompt reused |
+| cache off vs cache on, first pass | computed prefix vs reused prefix |
+| cache off vs cache on, second pass of cache on | computed prompt vs reused prompt |
+| concurrency 1 vs 16, same cache mode | how requests are batched |
+
+How the result will be read:
+
+1. The three "nothing that we control" rows are the baseline of a concurrency.
+   If outputs differ there, outputs are not reproducible at that concurrency
+   with or without the cache.
+2. The cache is named as a cause of different outputs only where every
+   baseline row of that concurrency is fully identical and an off-vs-on row is
+   not. Otherwise the report says that this comparison cannot separate the
+   cache from batching.
+3. For every differing output the first diverging position, the gap between
+   the two best tokens there, and whether the other side chose the second-best
+   token are reported. A divergence at a small gap where the two sides swap the
+   two best tokens is what floating-point noise would look like; this is
+   reported as an observation, not as a proof of the cause.
+4. With `ignore_eos` the model keeps generating after an end-of-text token. A
+   divergence after the first such token would not reach a client that stops
+   there; these are counted separately.
+5. 36 prompts give counts, not rates. No statement about answer quality.
 
 ## Freezing
 

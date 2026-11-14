@@ -15,6 +15,10 @@ Environment variables switch on failure modes:
     FAKE_SERVE_IGNORE_SIGINT=1   only SIGKILL stops the server
     FAKE_SERVE_RESET_AFTER=N     counters jump back to 0 after N requests
     FAKE_SERVE_HTTP_500_AFTER=N  completions answer 500 after N requests
+    FAKE_SERVE_NONDET=1          a prompt one server sees for the 2nd time gets a
+                                 different token from position 5 on (a near-tie)
+    FAKE_SERVE_END_AT=N          the token at position N is an end-of-text token
+    FAKE_SERVE_COUNTER_LAG_S=X   /metrics counts a request X seconds after its answer
     FAKE_BENCH_EXIT_CODE=N       exit with code N without writing a result
     FAKE_BENCH_FAIL_ONCE=path    exit 1 the first time (path is the marker file)
     FAKE_BENCH_SLEEP=S           sleep S seconds before sending anything
@@ -49,6 +53,9 @@ METRIC_NAMES = {
 }
 
 
+END_TOKEN = 151643
+
+
 def serve(argv: list[str]) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("model")
@@ -73,6 +80,16 @@ def serve(argv: list[str]) -> None:
         "some-other-model" if os.environ.get("FAKE_SERVE_WRONG_MODEL") else args.model
     )
 
+    counter_lag = float(os.environ.get("FAKE_SERVE_COUNTER_LAG_S", "0"))
+
+    def count(inc: dict) -> None:  # the caller holds the lock
+        for key, amount in inc.items():
+            counters[key] += amount
+
+    def count_later(inc: dict) -> None:
+        with lock:
+            count(inc)
+
     def handle_completion(body: dict) -> dict | None:
         tokens = body["prompt"].split()
         with lock:
@@ -82,21 +99,60 @@ def serve(argv: list[str]) -> None:
             if reset_after and seen["n"] == reset_after + 1:
                 for key in counters:
                     counters[key] = 0.0
-            counters["prompt_tokens"] += len(tokens)
-            counters["generation_tokens"] += body["max_tokens"]
-            counters["request_success"] += 1
+            inc = {
+                "prompt_tokens": len(tokens),
+                "generation_tokens": body["max_tokens"],
+                "request_success": 1,
+            }
             if caching:
-                counters["prefix_cache_queries"] += len(tokens)
+                inc["prefix_cache_queries"] = len(tokens)
+                inc["prefix_cache_hits"] = 0
                 chain, still_hitting = "", True
                 for i in range(0, len(tokens) - len(tokens) % BLOCK, BLOCK):
                     block = " ".join(tokens[i : i + BLOCK])
                     chain = hashlib.sha256((chain + block).encode()).hexdigest()
                     if still_hitting and chain in cached_blocks:
-                        counters["prefix_cache_hits"] += BLOCK
+                        inc["prefix_cache_hits"] += BLOCK
                     else:
                         still_hitting = False
                         cached_blocks.add(chain)
-        return {"choices": [{"text": "x " * body["max_tokens"]}]}
+            if not counter_lag:
+                count(inc)
+        if counter_lag:
+            timer = threading.Timer(counter_lag, count_later, [inc])
+            timer.daemon = True
+            timer.start()
+        choice = {"text": "x " * body["max_tokens"]}
+        if body.get("logprobs"):
+            choice["logprobs"] = fake_logprobs(body["prompt"], body["max_tokens"])
+        return {"choices": [choice]}
+
+    times_seen: dict[str, int] = {}
+    end_at = int(os.environ.get("FAKE_SERVE_END_AT", "-1"))
+
+    def fake_logprobs(prompt: str, n: int) -> dict:
+        """Token ids that depend only on the prompt; position 5 is a near-tie."""
+        with lock:
+            times_seen[prompt] = times_seen.get(prompt, 0) + 1
+            flip = bool(os.environ.get("FAKE_SERVE_NONDET")) and (
+                times_seen[prompt] % 2 == 0
+            )
+        seed = int(hashlib.sha256(prompt.encode()).hexdigest()[:8], 16)
+        tokens, chosen, top = [], [], []
+        for i in range(n):
+            best = (seed + 31 * i) % 5000
+            second = (best + 1) % 5000
+            if i == end_at:
+                best = END_TOKEN
+            gap = 0.001 if i == 5 else 2.0
+            if flip and i == 5:
+                best, second = second, best
+            elif flip and i > 5:  # after the swap the continuation differs too
+                best, second = (best + 7) % 5000, (best + 8) % 5000
+            tokens.append(f"token_id:{best}")
+            chosen.append(-0.1)
+            top.append({f"token_id:{best}": -0.1, f"token_id:{second}": -0.1 - gap})
+        return {"tokens": tokens, "token_logprobs": chosen, "top_logprobs": top}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *a) -> None:
@@ -142,6 +198,8 @@ def serve(argv: list[str]) -> None:
     print(f"non-default args: {{'port': {args.port}, 'model': '{args.model}'}}")
     print("Chunked prefill is enabled with max_num_batched_tokens=2048.")
     print("GPU KV cache size: 459,936 tokens", flush=True)
+    # The default backlog of 5 resets connections when 16 requests arrive at once.
+    ThreadingHTTPServer.request_queue_size = 256
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     try:
         server.serve_forever()

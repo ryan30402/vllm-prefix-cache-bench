@@ -56,8 +56,9 @@
       }
     }
   },
-  "report_code_sha256": "a1d6e796c14ccfdfb58a10917fd800760d018e2b7a3754e123a13af3605c0d6b",
+  "report_code_sha256": "28af705cbbe9b17000a3a009a7daa164573d6c13397f524f129739ceae0d7c8e",
   "tables_sha256": {
+    "batching_scaling": "80a5b2aa2e88c9c94a9bdcfb65ea227efee50a52d0339f76f0230f8dcecce8d3",
     "block_boundary": "5253dc939b115c833ec732ae7d055b0bc1c0894143c3729fe3a24b754be81111",
     "block_boundary_reliability": "de56f5ec9e19037198e618f8ef13986b84fbfeaf1136cf8aeca2b3aa57252d72",
     "main_latency": "1ba3455e777e06c23c2c756cefd8d61194d91a0a366c08e120b80ae97913207a",

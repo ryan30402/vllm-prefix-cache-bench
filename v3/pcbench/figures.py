@@ -703,6 +703,72 @@ def output_gaps(plt, data: dict, path: Path) -> None:
     save(fig, path)
 
 
+def batching_scaling(plt, data: dict, path: Path) -> None:
+    """Throughput and time per token by concurrency when nothing is reused."""
+    grid = {c: s for (p, c), s in cells(data["main"]).items() if p == 0}
+    concs = sorted(grid)
+    rate = [grid[c]["output_tok_per_s_off_median"] for c in concs]
+    tpot = [grid[c]["tpot_p50_ms_off_median"] for c in concs]
+    linear = [rate[0] * c / concs[0] for c in concs]
+    color = COLOR["off"]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9.6, 4.3))
+    fig.subplots_adjust(left=0.075, right=0.98, top=0.7, bottom=0.14, wspace=0.2)
+
+    left.plot(concs, linear, "--", color=MUTED, linewidth=1.25)
+    left.plot(concs, rate, "-o", color=color)
+    left.set_yscale("log")
+    concurrency_axis(left, concs)
+    plain_ticks(left.yaxis, [30, 100, 300, 1000, 3000])
+    left.set_ylim(22, 7500)
+    for c, value in zip(concs, rate):
+        left.annotate(
+            f"{value:,.0f}",
+            (c, value),
+            xytext=(7, -11),
+            textcoords="offset points",
+            color=INK,
+        )
+    left.annotate(
+        "if output grew in\nproportion to concurrency",
+        (concs[-2], linear[-2]),
+        xytext=(-12, 10),
+        textcoords="offset points",
+        ha="right",
+        color=INK2,
+        fontsize=8,
+    )
+    left.set_title("Output tokens per second (log scale)")
+    left.set_xlabel("concurrency (requests in flight)")
+
+    low = [grid[c]["tpot_p50_ms_off_min"] for c in concs]
+    high = [grid[c]["tpot_p50_ms_off_max"] for c in concs]
+    right.vlines(concs, low, high, color=color, linewidth=1.5, alpha=0.45)
+    right.plot(concs, tpot, "-o", color=color)
+    concurrency_axis(right, concs)
+    right.set_ylim(0, max(high) * 1.25)
+    for c, value in zip(concs, tpot):
+        right.annotate(
+            f"{value:.1f}",
+            (c, value),
+            xytext=(0, 9),
+            textcoords="offset points",
+            ha="center",
+            color=INK,
+        )
+    right.set_title("Time per output token, p50 (ms)")
+    right.set_xlabel("concurrency (requests in flight)")
+
+    heading(
+        fig,
+        f"Batching alone: {rate[-1] / rate[0]:.0f} times the output for "
+        f"{tpot[-1] / tpot[0]:.1f} times the time per token",
+        f"No shared prefix, cache off; concurrency {concs[0]} to {concs[-1]}; "
+        "median of 3 runs, bars show their range.\n"
+        f"{SETUP}; 256 prompt + 128 output tokens per request.",
+    )
+    save(fig, path)
+
+
 FIGURES = {
     "fig01_speedup_grid": speedup_grid,
     "fig02_throughput_by_concurrency": throughput_sweep,
@@ -715,6 +781,7 @@ FIGURES = {
     "fig09_block_boundary": block_boundary,
     "fig10_memory_pressure": memory_pressure,
     "fig11_output_gaps": output_gaps,
+    "fig12_batching_scaling": batching_scaling,
 }
 
 

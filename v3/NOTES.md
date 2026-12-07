@@ -324,3 +324,32 @@ Decisions:
 Not done (stage 6, optional): many prefixes with eviction, an open-loop
 arrival rate with a latency target, other values of
 `--max-num-batched-tokens`, more natural prompts.
+
+## 2026-12-07 Batching section added to the report, no new run
+
+Question I wanted the repository to answer in one place: what does batching
+alone give on this server, before any cache? The main matrix already holds
+that: the row without a shared prefix, concurrency 1 / 8 / 32 / 128, three
+runs per mode. Section 4.1 of the report reads that row again. No GPU run was
+added and no measurement code was changed; `report.py` and `figures.py` are
+not measurement modules.
+
+- Cache-off runs only, so no cache is involved. The cache-on runs of the same
+  row agree within 0.1% on throughput.
+- 35.4 -> 1,795.5 output tokens/s from concurrency 1 to 128 (50.7 times),
+  time per output token 28.0 -> 60.2 ms.
+- New measure, defined after seeing the data: a later request "joined a
+  running batch" if it got its first token while a request that was already
+  generating when it was sent was still generating. Cache off: 0 to 15% of the
+  later requests at concurrency 8, 67 to 85% at 32, 100% at 128. With the
+  cache on (nothing to reuse at this prefix): 1 to 63%, 79 to 87%, 100%.
+- Why it is low at concurrency 8: the requests have one length and the first
+  C are sent together, so they keep moving in groups. When a new request was
+  sent in the cache-off runs, the requests still generating had a median of
+  about 99% of their generation time behind them. The workload hides the
+  effect there; the server is the same.
+
+What I do not claim: that this compares continuous batching with static
+batching. There is one server and one scheduler. The concurrency-1 row is the
+reference without batching. A workload with mixed output lengths or an arrival
+rate would show requests joining a batch at every concurrency (stage 6).

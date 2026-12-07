@@ -1,8 +1,9 @@
 """Tables and provenance for the v3 report.
 
 Reads results_v3 and nothing else: the analysis tables of the three frozen
-experiments, the raw telemetry samples of the runs in those tables, and the
-comparison table of the output diagnostic. Every input folder must hold a v3
+experiments, the raw telemetry samples of the runs in those tables, the
+per-request records of the runs without a shared prefix, and the comparison
+table of the output diagnostic. Every input folder must hold a v3
 manifest that still matches its hash (or, for the output diagnostic, a v3
 design), so v1 and v2 results cannot be read by mistake.
 
@@ -28,6 +29,7 @@ from pathlib import Path
 from . import ident, outputs
 from .analyze import geomean, median
 from .runner import load_manifest
+from .schema import read_rows
 from .store import RunError, atomic_write_text, read_json
 
 EXPERIMENTS = {
@@ -668,6 +670,96 @@ def output_divergence(out: dict) -> str:
     return md(["Quantity", "Value"], rows, notes)
 
 
+# ---------------------------------------------------------------- batching
+
+
+def joined_running_batch(rows: list[dict], concurrency: int) -> tuple[int, int]:
+    """Of the later requests of a run, how many joined a running batch.
+
+    A request joined a running batch if it received its first token while a
+    request that was already generating when it was sent was still generating.
+    A server that runs each batch to completion before it starts the next
+    cannot produce such a request. The first `concurrency` requests are sent
+    together and are not counted.
+    """
+    rows = sorted(rows, key=lambda r: r["start_s"])
+    sent = [r["start_s"] for r in rows]
+    first = [r["start_s"] + r["ttft_s"] for r in rows]
+    end = [r["start_s"] + r["e2e_s"] for r in rows]
+    later = range(concurrency, len(rows))
+    joined = sum(
+        any(first[j] <= sent[i] and end[j] > first[i] for j in range(len(rows)))
+        for i in later
+    )
+    return joined, len(later)
+
+
+def share_range(counts: list[tuple[int, int]]) -> str:
+    """Lowest to highest share in whole percent, rounded down."""
+    shares = sorted(100 * joined // total for joined, total in counts)
+    if shares[0] == shares[-1]:
+        return f"{shares[0]}%"
+    return f"{shares[0]}% to {shares[-1]}%"
+
+
+BATCHING_HEADER = [
+    "Concurrency",
+    "Running on the server (median)",
+    "Output tokens/s",
+    "x concurrency 1",
+    "TTFT p50 ms (range)",
+    "TPOT p50 ms",
+    "E2E p50 s",
+    "E2E p99 s",
+    "GPU J per 1k output tokens",
+    "Later requests that joined a running batch",
+]
+BATCHING_NOTES = [
+    "No shared prefix, cache off: every request has 256 unique prompt tokens and "
+    "128 output tokens. Median of 3 runs; range = lowest to highest run.",
+    "x concurrency 1 = output tokens/s divided by the value at concurrency 1. "
+    "Running = the server's own gauge, sampled while requests were running.",
+    "Joined a running batch: of the requests sent after the first C, those that "
+    "received their first token while a request that was already generating when "
+    "they were sent was still generating. A server that runs each batch to "
+    "completion before it starts the next would show 0%. `-`: one request at a time.",
+]
+
+
+def batching_scaling(exp: dict) -> str:
+    """Throughput and latency by concurrency when nothing can be reused."""
+    cells = {s["concurrency"]: s for s in exp["summary"] if s["prefix_len"] == 0}
+    if 1 not in cells:
+        raise RunError(f"{exp['dir']}: no run without a shared prefix at concurrency 1")
+    plain = [r for r in exp["runs"] if r["prefix_len"] == 0 and r["cache"] == "off"]
+    runs = by_cell(plain, "concurrency")
+    base = cells[1]["output_tok_per_s_off_median"]
+    rows = []
+    for c in sorted(cells):
+        s = cells[c]
+        joined = [
+            joined_running_batch(
+                read_rows(exp["dir"] / r["source"] / "requests.jsonl"), c
+            )
+            for r in runs[c,]
+        ]
+        rows.append(
+            [
+                c,
+                num(med(runs[c,], "running_median"), 0),
+                num(s["output_tok_per_s_off_median"]),
+                num(s["output_tok_per_s_off_median"] / base),
+                with_range(s, "ttft_p50_ms_off"),
+                ms(s["tpot_p50_ms_off_median"]),
+                num(s["e2e_p50_ms_off_median"] / 1000, 2),
+                num(s["e2e_p99_ms_off_median"] / 1000, 2),
+                num(med(runs[c,], "gpu_j_per_1k_output_tok"), 0),
+                "-" if c == 1 else share_range(joined),
+            ]
+        )
+    return md(BATCHING_HEADER, rows, BATCHING_NOTES)
+
+
 # ---------------------------------------------------------------- provenance
 
 
@@ -786,6 +878,7 @@ def build_tables(data: dict) -> dict[str, str]:
         "main_load": main_load(main),
         "main_load_selected": main_load_selected(main),
         "main_reliability": reliability(main),
+        "batching_scaling": batching_scaling(main),
         "block_boundary": block_boundary(data["block_boundary"]),
         "block_boundary_reliability": reliability(data["block_boundary"]),
         "memory_pressure": memory_pressure(data["memory_pressure"]),

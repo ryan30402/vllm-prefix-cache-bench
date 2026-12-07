@@ -25,11 +25,11 @@ The measurement contract is in [PROTOCOL.md](PROTOCOL.md).
 | Stage | What | State |
 |---|---|---|
 | 0 | Audit of the v2 code against the v3 plan | done, see "What changed" below |
-| 1 | Harness hardening, CPU tests, failure injection | done: 162 tests with the diagnostics and the report tool |
+| 1 | Harness hardening, CPU tests, failure injection | done: 165 tests with the diagnostics and the report tool |
 | 2 | Protocol and experiment specs | written; rule for more rounds fixed after the pilot |
 | 3 | GPU smoke test and pilot | done: 4 + 20 runs, all valid on the first attempt (`results_v3/smoke_b1`, `results_v3/pilot_b1`) |
 | 4 | Main matrix, 120 runs | done: 120 of 120 valid on the first attempt, 25.4 h (`results_v3/main_b1`) |
-| 5 | Block-boundary and memory-pressure diagnostics, output-reproducibility check, figures, report | done: 24 + 24 runs valid on the first attempt, 8 server starts for the output check, [REPORT.md](REPORT.md) with 11 figures |
+| 5 | Block-boundary and memory-pressure diagnostics, output-reproducibility check, figures, report | done: 24 + 24 runs valid on the first attempt, 8 server starts for the output check, [REPORT.md](REPORT.md) with 12 figures |
 | 6 | Optional: several prefixes, arrival rate, goodput under an SLO | not started |
 
 ## Commands
@@ -112,7 +112,7 @@ that group is stopped; a port in use is refused; retries get new folders.
 ## Tests
 
     pip install -r requirements-dev.txt
-    pytest -q v3/tests          # 162 tests, about 3 minutes, no GPU
+    pytest -q v3/tests          # 165 tests, about 3 minutes, no GPU
 
 They exercise the real code path (start, warm-up, measure, save, resume,
 analyze) against `tests/fake_vllm3.py`, a small HTTP server with a 16-token

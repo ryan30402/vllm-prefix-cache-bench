@@ -214,6 +214,48 @@ def test_generated_blocks_are_replaced_and_unknown_ones_refused():
         report.sync_text(text.replace(": b -->", ": c -->"), tables)
 
 
+def request(sent: float, ttft: float, e2e: float) -> dict:
+    return {"start_s": sent, "ttft_s": ttft, "e2e_s": e2e}
+
+
+def test_a_request_joins_a_batch_only_if_older_ones_keep_generating():
+    # In step: the second pair is sent when the first pair has finished.
+    in_step = [request(0, 1, 10), request(0, 1, 10)]
+    in_step += [request(10, 1, 10), request(10, 1, 10)]
+    assert report.joined_running_batch(in_step, 2) == (0, 2)
+    # Staggered: each request gets its first token while the one before it,
+    # which was generating when it was sent, is still generating.
+    staggered = [request(0, 1, 5), request(2, 1, 10), request(5, 1, 10)]
+    assert report.joined_running_batch(staggered, 1) == (2, 2)
+    assert report.joined_running_batch(staggered[::-1], 1) == (2, 2)
+    # Run to completion: sent at 4, first token at 11, after the other ended.
+    waited = [request(0, 1, 10), request(4, 7, 16)]
+    assert report.joined_running_batch(waited, 1) == (0, 1)
+    # Same wave: the older request had no token yet when the newer was sent.
+    same_wave = [request(0, 5, 10), request(1, 5, 10)]
+    assert report.joined_running_batch(same_wave, 1) == (0, 1)
+
+
+def test_shares_are_rounded_down():
+    assert report.share_range([(74, 492), (0, 492), (28, 492)]) == "0% to 15%"
+    assert report.share_range([(372, 372)] * 3) == "100%"
+    assert report.share_range([(371, 372), (372, 372)]) == "99% to 100%"
+
+
+@needs_results
+def test_batching_table_reads_the_runs_without_a_shared_prefix(data):
+    lines = report.batching_scaling(data["main"]).splitlines()[2:6]
+    assert [line.split(" | ")[0] for line in lines] == ["| 1", "| 8", "| 32", "| 128"]
+    assert lines[0].startswith("| 1 | 1 | 35.4 | 1.0 | ") and lines[0].endswith("| - |")
+    assert lines[3].startswith("| 128 | 116 | 1,795.5 | 50.7 | ")
+    assert lines[3].endswith("| 100% |")
+    cache_off = report.main_throughput(data["main"]).splitlines()[2]
+    for line in lines:
+        assert f" {line.split(' | ')[2]} -> " in cache_off
+    with pytest.raises(RunError, match="no run without a shared prefix"):
+        report.batching_scaling(data["block_boundary"])
+
+
 @needs_results
 def test_figures_are_drawn(data, tmp_path):
     pytest.importorskip("matplotlib")

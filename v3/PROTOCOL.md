@@ -5,9 +5,10 @@ rules are code in `pcbench/schema.py` (`METRIC_DEFINITIONS`, `VALIDITY_RULES`)
 and are copied into every frozen `manifest.json`, so the text a result was
 measured under travels with the result.
 
-Status: tested on CPU against a fake server, then checked on real vLLM by the
-smoke test and the pilot (`results_v3/smoke_b1`, `results_v3/pilot_b1`). The main
-matrix has not been run. Nothing in this file is a result.
+Status: tested on CPU against a fake server, checked on real vLLM by the smoke
+test and the pilot (`results_v3/smoke_b1`, `results_v3/pilot_b1`), then used for
+the main matrix and the diagnostics. The results are in [REPORT.md](REPORT.md).
+Nothing in this file is a result.
 
 ## Question
 

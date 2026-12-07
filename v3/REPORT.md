@@ -222,6 +222,55 @@ requests were running and 67 were waiting inside the server). It was not
 profiled, and `--max-num-batched-tokens`, which is likely to move that level,
 was not varied.
 
+### 4.1 Continuous batching without a shared prefix
+
+The row without a shared prefix has nothing to reuse, so it shows what
+batching alone does on this server: the same 256 prompt tokens and 128 output
+tokens per request, with 1, 8, 32 or 128 requests in flight. vLLM uses
+continuous batching: a new request joins the batch that is already running and
+does not wait for the other requests to finish.
+
+![Throughput and time per output token by concurrency](report/figures/fig12_batching_scaling.png)
+
+<!-- BEGIN GENERATED: batching_scaling -->
+| Concurrency | Running on the server (median) | Output tokens/s | x concurrency 1 | TTFT p50 ms (range) | TPOT p50 ms | E2E p50 s | E2E p99 s | GPU J per 1k output tokens | Later requests that joined a running batch |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 35.4 | 1.0 | 59.8 (58.8 to 60.2) | 28.0 | 3.61 | 3.63 | 8,404 | - |
+| 8 | 8 | 255.2 | 7.2 | 236 (226 to 289) | 29.5 | 3.98 | 4.00 | 1,153 | 0% to 15% |
+| 32 | 32 | 843.1 | 23.8 | 633 (613 to 656) | 32.5 | 4.77 | 5.08 | 355 | 67% to 85% |
+| 128 | 116 | 1,795.5 | 50.7 | 1,172 (1,169 to 1,687) | 60.2 | 8.98 | 12.18 | 164 | 100% |
+
+No shared prefix, cache off: every request has 256 unique prompt tokens and 128 output tokens. Median of 3 runs; range = lowest to highest run.
+x concurrency 1 = output tokens/s divided by the value at concurrency 1. Running = the server's own gauge, sampled while requests were running.
+Joined a running batch: of the requests sent after the first C, those that received their first token while a request that was already generating when they were sent was still generating. A server that runs each batch to completion before it starts the next would show 0%. `-`: one request at a time.
+<!-- END GENERATED: batching_scaling -->
+
+- **Throughput.** 35.4 tokens/s with one request at a time, 1,795.5 tokens/s
+  with 128 in flight: 50.7 times the output from the same GPU. The gain per
+  added request shrinks: 7.2 times at concurrency 8, 23.8 times at 32.
+- **Price.** Median time per output token goes from 28.0 to 60.2 ms (2.2
+  times) and median end-to-end latency from 3.61 to 8.98 s (2.5 times). Up to
+  concurrency 32 the time per token rises by 16% only (28.0 to 32.5 ms).
+- **GPU readings.** Utilisation is 99 to 100% and power 294 to 299 W at every
+  concurrency, also with a single request. The energy the GPU used per 1,000
+  output tokens falls from 8,404 J to 164 J.
+- **Requests join a running batch.** At concurrency 128, every later request
+  of every run received its first token while requests that were already
+  generating when it was sent kept generating. Its median time to first token
+  was 1.2 s; a whole request took 9.0 s. A server that finishes one batch
+  before it starts the next cannot do that.
+- **At low concurrency this workload cannot show it.** All requests have the
+  same length and the first C are sent together. At concurrency 8 they move in
+  groups that start and finish almost together, so there is rarely a running
+  batch to join (0 to 15% of the later requests). That is a property of the
+  workload, not of the server.
+
+What this is not: a comparison with a server that batches in another way. One
+server with one scheduler was measured. The concurrency-1 row is the reference
+without batching. The measure "joined a running batch" was defined after the
+runs (section 8). The cache-on runs of this row give the same throughput
+within 0.1% (section 2).
+
 ## 5. Reliability
 
 <!-- BEGIN GENERATED: main_reliability -->
@@ -439,7 +488,8 @@ cache state and the concurrency, or compare with a tolerance.
    prefixes, different lengths and a hit rate that depends on traffic.
 3. **Open-loop traffic.** The load keeps a fixed number of requests in flight
    and starts with a burst. There is no arrival rate, so nothing here says at
-   which request rate a latency target is met.
+   which request rate a latency target is met. With one fixed output length,
+   requests also stay in step at low concurrency (4.1).
 4. **A cold cache.** The warm-up fills the cache. The cost of the first
    request with a new prefix is not measured.
 5. **Eviction.** See 6.2.
@@ -466,6 +516,10 @@ cache state and the concurrency, or compare with a tolerance.
   arm, so the comparison never crosses experiments.
 - **Pilot.** The 20 pilot runs are kept in `results_v3/pilot_b1` and are not
   in any table here.
+- **Section 4.1 was added after the report.** It reads the no-prefix row of
+  the main matrix again; no run was added. Its measure "joined a running
+  batch" was defined after the data had been seen. It describes the runs and
+  no reading rule depends on it.
 - **Order of decisions.** The rule for adding rounds and for reading ratios was
   committed before the main matrix was frozen. The output diagnostic and its
   reading rule were written after the main matrix and before the diagnostic

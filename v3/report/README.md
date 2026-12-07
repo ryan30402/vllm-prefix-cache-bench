@@ -20,7 +20,8 @@ byte, because the PNG bytes depend on the matplotlib build.
 
 ## Reading the figures
 
-- Cache on is always blue, cache off always orange.
+- Cache on is always blue, cache off always orange. fig12 shows cache-off
+  runs only and is orange for that reason.
 - A quantity with an order (concurrency in fig03, the ratio in fig01) is one
   blue hue from light to dark.
 - The colours were checked for colour-blind separation and contrast before

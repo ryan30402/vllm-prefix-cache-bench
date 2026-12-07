@@ -74,6 +74,33 @@ With the cache off and a prefix of 2,048 or 4,096 tokens, throughput stops
 growing early and is lower at concurrency 128 than at 32. With the cache on it
 keeps rising up to concurrency 128 at every prefix length.
 
+### Continuous batching: concurrency without a shared prefix
+
+![Throughput and time per output token by concurrency](v3/report/figures/fig12_batching_scaling.png)
+
+<!-- BEGIN GENERATED: batching_scaling -->
+| Concurrency | Running on the server (median) | Output tokens/s | x concurrency 1 | TTFT p50 ms (range) | TPOT p50 ms | E2E p50 s | E2E p99 s | GPU J per 1k output tokens | Later requests that joined a running batch |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 35.4 | 1.0 | 59.8 (58.8 to 60.2) | 28.0 | 3.61 | 3.63 | 8,404 | - |
+| 8 | 8 | 255.2 | 7.2 | 236 (226 to 289) | 29.5 | 3.98 | 4.00 | 1,153 | 0% to 15% |
+| 32 | 32 | 843.1 | 23.8 | 633 (613 to 656) | 32.5 | 4.77 | 5.08 | 355 | 67% to 85% |
+| 128 | 116 | 1,795.5 | 50.7 | 1,172 (1,169 to 1,687) | 60.2 | 8.98 | 12.18 | 164 | 100% |
+
+No shared prefix, cache off: every request has 256 unique prompt tokens and 128 output tokens. Median of 3 runs; range = lowest to highest run.
+x concurrency 1 = output tokens/s divided by the value at concurrency 1. Running = the server's own gauge, sampled while requests were running.
+Joined a running batch: of the requests sent after the first C, those that received their first token while a request that was already generating when they were sent was still generating. A server that runs each batch to completion before it starts the next would show 0%. `-`: one request at a time.
+<!-- END GENERATED: batching_scaling -->
+
+With nothing to reuse, this row shows batching alone. From 1 to 128 requests
+in flight the same GPU gives 50.7 times the output tokens per second (35.4 ->
+1,795.5), and the median time per output token rises 2.2 times (28.0 -> 60.2
+ms). GPU utilisation reads 99 to 100% at every concurrency, so it does not say
+how much work is done. At concurrency 128 every later request got its first
+token while older requests were still generating, which a server that runs
+each batch to completion cannot do. This is the no-prefix row of the main
+matrix read again, not a comparison with another way of batching:
+[report, section 4.1](v3/REPORT.md#41-continuous-batching-without-a-shared-prefix).
+
 ### Latency against throughput
 
 ![End-to-end latency against throughput](v3/report/figures/fig06_latency_vs_throughput.png)
@@ -168,7 +195,7 @@ full list is in [the report](v3/REPORT.md#7-what-these-results-do-not-show).
 Check it without a GPU:
 
     pip install -r requirements-dev.txt
-    pytest -q                                      # 195 tests
+    pytest -q                                      # 198 tests
     python v3/bench.py verify results_v3/main_b1   # every run still passes validation
     python v3/bench.py report --check              # report tables match the data
 
